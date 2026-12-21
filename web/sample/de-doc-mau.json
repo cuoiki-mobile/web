@@ -1,0 +1,77 @@
+{
+ "title": "Đề mẫu 2024 — Đọc 1",
+ "year": 2024,
+ "groups": [],
+ "questions": [
+  {
+   "order": 101,
+   "partNo": 5,
+   "content": "The manager asked the staff to submit their reports ____ Friday.",
+   "options": [
+    "by",
+    "until",
+    "during",
+    "since"
+   ],
+   "correctAnswer": "A",
+   "explanation": "“by” chỉ hạn chót: nộp không muộn hơn thứ Sáu.",
+   "difficulty": "easy"
+  },
+  {
+   "order": 102,
+   "partNo": 5,
+   "content": "Ms. Tran ____ in the marketing department since 2020.",
+   "options": [
+    "works",
+    "has worked",
+    "worked",
+    "is working"
+   ],
+   "correctAnswer": "B",
+   "explanation": "Có “since 2020” nên dùng hiện tại hoàn thành.",
+   "difficulty": "easy"
+  },
+  {
+   "order": 103,
+   "partNo": 5,
+   "content": "Please review the contract ____ before signing it.",
+   "options": [
+    "care",
+    "careful",
+    "carefully",
+    "caring"
+   ],
+   "correctAnswer": "C",
+   "explanation": "Cần trạng từ bổ nghĩa cho động từ “review”.",
+   "difficulty": "easy"
+  },
+  {
+   "order": 104,
+   "partNo": 5,
+   "content": "The new software will help employees work more ____.",
+   "options": [
+    "efficient",
+    "efficiently",
+    "efficiency",
+    "efficiencies"
+   ],
+   "correctAnswer": "B",
+   "explanation": "Cần trạng từ bổ nghĩa cho “work”.",
+   "difficulty": "easy"
+  },
+  {
+   "order": 105,
+   "partNo": 5,
+   "content": "All visitors must sign in at the front desk ____ entering the factory.",
+   "options": [
+    "before",
+    "while",
+    "unless",
+    "although"
+   ],
+   "correctAnswer": "A",
+   "explanation": "“before + V-ing”: trước khi vào.",
+   "difficulty": "easy"
+  }
+ ]
+}
