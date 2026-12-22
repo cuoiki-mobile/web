@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MutationCache, QueryClient, QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query'
-import { Alert, App as AntApp, Button, Card, ConfigProvider, Form, Input, Layout, message, Popconfirm, Space, Table, Tabs, Tag, Upload } from 'antd'
+import { Alert, App as AntApp, Button, Card, ConfigProvider, Form, Input, InputNumber, Layout, message, Modal, Popconfirm, Space, Table, Tabs, Tag, Upload } from 'antd'
 import { api } from './api'
 import { checkImport, type Exam } from './types'
 import { Editor } from './Editor'
@@ -22,7 +22,8 @@ function Login({ done }: { done: () => void }) {
 }
 
 function Exams() {
-  const [page, setPage] = useState(1), [openId, setOpenId] = useState<string>(), [errors, setErrors] = useState<string[]>([])
+  const [page, setPage] = useState(1), [openId, setOpenId] = useState<string>(), [errors, setErrors] = useState<string[]>([]), [creating, setCreating] = useState(false)
+  const [form] = Form.useForm()
   const list = useQuery({ queryKey: ['exams', page], queryFn: () => api.exams(page) })
   const act = useMutation({ mutationFn: (f: () => Promise<unknown>) => f() })
   async function importFile(file: File) {
@@ -33,11 +34,21 @@ function Exams() {
   }
   if (openId) return <Editor id={openId} back={() => setOpenId(undefined)} />
   return <Space direction="vertical" style={{ width: '100%' }}>
-    <Upload accept=".json" showUploadList={false} beforeUpload={f => { importFile(f); return false }}><Button type="primary" loading={act.isPending}>Nhập đề từ file JSON</Button></Upload>
+    <Space>
+      <Button type="primary" onClick={() => setCreating(true)}>Tạo đề mới</Button>
+      <Upload accept=".json" showUploadList={false} beforeUpload={f => { importFile(f); return false }}><Button loading={act.isPending}>Nhập đề từ file JSON</Button></Upload>
+    </Space>
+    <Modal title="Tạo đề thi mới" open={creating} okText="Tạo" cancelText="Hủy" onCancel={() => setCreating(false)} forceRender
+      onOk={() => form.validateFields().then((v: { title: string; year: number }) => { setCreating(false); form.resetFields(); act.mutate(async () => { setOpenId((await api.createExam(v.title.trim(), v.year)).id) }) })}>
+      <Form form={form} layout="vertical" initialValues={{ year: new Date().getFullYear() }}>
+        <Form.Item name="title" label="Tên đề" rules={[{ required: true, whitespace: true, message: 'Nhập tên đề' }]}><Input /></Form.Item>
+        <Form.Item name="year" label="Năm" rules={[{ required: true, message: 'Nhập năm' }]}><InputNumber min={2000} max={2100} style={{ width: '100%' }} /></Form.Item>
+      </Form>
+    </Modal>
     {!!errors.length && <Alert type="error" closable onClose={() => setErrors([])} message={`Chưa nhập được: ${errors.length} lỗi`}
       description={<div style={{ maxHeight: 200, overflow: 'auto' }}>{errors.map(e => <div key={e}>{e}</div>)}</div>} />}
     {list.error && <Alert type="error" message={list.error.message} />}
-    <Table rowKey="id" loading={list.isLoading} dataSource={list.data?.items} scroll={{ x: true }} locale={{ emptyText: 'Chưa có đề. Nhập file JSON để bắt đầu.' }}
+    <Table rowKey="id" loading={list.isLoading} dataSource={list.data?.items} scroll={{ x: true }} locale={{ emptyText: 'Chưa có đề. Bấm “Tạo đề mới” hoặc nhập file JSON để bắt đầu.' }}
       pagination={{ current: page, total: list.data?.total, pageSize: 20, onChange: setPage }} columns={[
         { title: 'Tên đề', dataIndex: 'title' }, { title: 'Năm', dataIndex: 'year' }, { title: 'Số câu', dataIndex: 'questionCount' },
         { title: 'Trạng thái', render: (_, x) => <Tag color={x.status === 'published' ? 'green' : 'default'}>{x.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}</Tag> },

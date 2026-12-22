@@ -23,3 +23,8 @@ export function checkImport(x: Exam): string[] {
   const dup = [...new Set(orders.filter((n, i) => orders.indexOf(n) !== i))]
   return [...dup.map(n => `Câu ${n}: trùng số thứ tự`), ...x.questions.flatMap(q => checkQuestion(q, x.groups?.find(g => g.id === q.groupId)))]
 }
+
+// Cấu trúc đề: đủ 200 câu (7 Part) hoặc chỉ phần Đọc 100 câu (Part 5–7)
+export const FULL_TEST: Record<number, number> = { 1: 6, 2: 25, 3: 39, 4: 30, 5: 30, 6: 16, 7: 54 }
+export const READING_TEST: Record<number, number> = { 5: 30, 6: 16, 7: 54 }
+export const countByPart = (qs: { partNo: number }[]) => [1, 2, 3, 4, 5, 6, 7].map(p => qs.filter(q => q.partNo === p).length)

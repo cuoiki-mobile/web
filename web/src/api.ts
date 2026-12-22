@@ -10,7 +10,7 @@ const MESSAGES: Record<string, string> = {
   ACCOUNT_DISABLED: 'Tài khoản đã bị khóa', NOT_FOUND: 'Không tìm thấy dữ liệu', RATE_LIMITED: 'Gửi quá nhiều yêu cầu, hãy chờ một lát',
 }
 export class ApiError extends Error {
-  constructor(public code: string, public details?: unknown) { super(MESSAGES[code] ?? `Có lỗi xảy ra (${code})`) }
+  constructor(public code: string, public details?: unknown) { super((MESSAGES[code] ?? `Có lỗi xảy ra (${code})`) + (typeof details === 'string' ? `: ${details}` : '')) }
 }
 type Tokens = { accessToken: string; refreshToken: string }
 const tokens = (): Tokens | null => JSON.parse(sessionStorage.getItem('tokens') ?? 'null')
@@ -21,7 +21,7 @@ async function request<T>(method: string, path: string, body?: unknown, retry = 
   if (!BASE) return mock(method, path, body) as T
   const form = body instanceof FormData, t = tokens()
   const res = await fetch(BASE + path, {
-    method, body: form ? body : body && JSON.stringify(body),
+    method, body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body),
     headers: { ...(!form && { 'Content-Type': 'application/json' }), ...(t && { Authorization: `Bearer ${t.accessToken}` }) },
   })
   const data = await res.json().catch(() => null)
@@ -50,6 +50,9 @@ export const api = {
   },
   exams: (page: number) => request<Page<ExamInfo>>('GET', `/admin/exams?page=${page}&limit=20`),
   exam: (id: string) => request<Exam>('GET', `/admin/exams/${id}`),
+  createExam: (title: string, year: number) => request<{ id: string }>('POST', '/admin/exams', { title, year }),
+  addGroup: (examId: string, partNo: number) => request<{ id: string }>('POST', `/admin/exams/${examId}/groups`, { partNo }),
+  addQuestion: (examId: string, q: Omit<Question, 'id'>) => request<{ id: string }>('POST', `/admin/exams/${examId}/questions`, q),
   importExam: (x: Exam) => request('POST', '/admin/exams/import', x),
   updateExam: (id: string, p: Partial<ExamInfo>) => request('PATCH', `/admin/exams/${id}`, p),
   publish: (id: string) => request('POST', `/admin/exams/${id}/publish`),
